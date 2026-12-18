@@ -9,7 +9,7 @@ select is_empty(
 
 select set_eq(
   $$select tablename::text from pg_tables where schemaname = 'public'$$,
-  array['hospitals', 'medical_licenses', 'hospital_status'],
+  array['hospitals', 'medical_licenses', 'hospital_status', 'products', 'drug_prices', 'source_loads'],
   'public 테이블 목록이 바뀌면 이 테스트와 RLS 정책을 함께 확인한다');
 
 select * from finish();

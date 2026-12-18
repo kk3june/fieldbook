@@ -92,15 +92,16 @@ def _error_message(http_error):
         return ""
 
 
-def request_url(path, params, key):
-    return BASE + path + "?" + urllib.parse.urlencode({"serviceKey": key, "returnType": "json", **params})
+def request_url(path, params, key, base=BASE, fixed=(("serviceKey", None), ("returnType", "json"))):
+    """fixed의 값이 None인 이름에 인증키를 넣는다. 기관마다 키 이름과 응답 형식 이름이 다르다."""
+    return base + path + "?" + urllib.parse.urlencode({**{k: key if v is None else v for k, v in fixed}, **params})
 
 
-def http_get_json(key, retries=4, timeout=60):
+def http_get_json(key, retries=4, timeout=60, **url_options):
     """실제 API를 부르는 get_json(path, params). 오류 메시지에서 인증키를 가린다."""
 
     def get_json(path, params):
-        url = request_url(path, params, key)
+        url = request_url(path, params, key, **url_options)
         for attempt in range(retries):
             try:
                 with urllib.request.urlopen(url, timeout=timeout) as r:

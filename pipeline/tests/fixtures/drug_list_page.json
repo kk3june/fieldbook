@@ -1,0 +1,82 @@
+{
+ "header": {
+  "resultCode": "00",
+  "resultMsg": "NORMAL SERVICE."
+ },
+ "body": {
+  "pageNo": 1,
+  "totalCount": 4,
+  "numOfRows": 3,
+  "items": [
+   {
+    "ITEM_SEQ": "201503658",
+    "ITEM_NAME": "로수젯정10/5밀리그램",
+    "ITEM_ENG_NAME": "Rosuzet Tab. 10/5mg",
+    "ENTP_NAME": "한미약품(주)",
+    "ENTP_ENG_NAME": "Hanmi Pharm. Co.,Ltd.",
+    "ENTP_SEQ": "19570027",
+    "ENTP_NO": "1337",
+    "ITEM_PERMIT_DATE": "20150608",
+    "INDUTY": "의약품",
+    "PRDLST_STDR_CODE": "201503658",
+    "SPCLTY_PBLC": "전문의약품",
+    "PRDUCT_TYPE": "[02180]동맥경화용제",
+    "PRDUCT_PRMISN_NO": "5168",
+    "ITEM_INGR_NAME": "Ezetimibe/Ezetimibe/Rosuvastatin Calcium/Rosuvastatin Calcium",
+    "ITEM_INGR_CNT": "4",
+    "BIG_PRDT_IMG_URL": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/147427082737900159",
+    "PERMIT_KIND_CODE": "허가",
+    "CANCEL_DATE": null,
+    "CANCEL_NAME": "정상",
+    "EDI_CODE": "643507280",
+    "BIZRNO": "1248700613"
+   },
+   {
+    "ITEM_SEQ": "201503659",
+    "ITEM_NAME": "로수젯정10/10밀리그램",
+    "ITEM_ENG_NAME": "Rosuzet Tab. 10/10mg",
+    "ENTP_NAME": "한미약품(주)",
+    "ENTP_ENG_NAME": "Hanmi Pharm. Co.,Ltd.",
+    "ENTP_SEQ": "19570027",
+    "ENTP_NO": "1337",
+    "ITEM_PERMIT_DATE": "20150608",
+    "INDUTY": "의약품",
+    "PRDLST_STDR_CODE": "201503659",
+    "SPCLTY_PBLC": "전문의약품",
+    "PRDUCT_TYPE": "[02180]동맥경화용제",
+    "PRDUCT_PRMISN_NO": "5169",
+    "ITEM_INGR_NAME": "Ezetimibe/Ezetimibe/Rosuvastatin Calcium/Rosuvastatin Calcium",
+    "ITEM_INGR_CNT": "4",
+    "BIG_PRDT_IMG_URL": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/148829647856400016",
+    "PERMIT_KIND_CODE": "허가",
+    "CANCEL_DATE": null,
+    "CANCEL_NAME": "정상",
+    "EDI_CODE": "643507260",
+    "BIZRNO": "1248700613"
+   },
+   {
+    "ITEM_SEQ": "201503660",
+    "ITEM_NAME": "로수젯정10/20밀리그램",
+    "ITEM_ENG_NAME": "Rosuzet Tab. 10/20mg",
+    "ENTP_NAME": "한미약품(주)",
+    "ENTP_ENG_NAME": "Hanmi Pharm. Co.,Ltd.",
+    "ENTP_SEQ": "19570027",
+    "ENTP_NO": "1337",
+    "ITEM_PERMIT_DATE": "20150608",
+    "INDUTY": "의약품",
+    "PRDLST_STDR_CODE": "201503660",
+    "SPCLTY_PBLC": "전문의약품",
+    "PRDUCT_TYPE": "[02180]동맥경화용제",
+    "PRDUCT_PRMISN_NO": "5170",
+    "ITEM_INGR_NAME": "Ezetimibe/Ezetimibe/Rosuvastatin Calcium/Rosuvastatin Calcium",
+    "ITEM_INGR_CNT": "4",
+    "BIG_PRDT_IMG_URL": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/147427082737900165",
+    "PERMIT_KIND_CODE": "허가",
+    "CANCEL_DATE": null,
+    "CANCEL_NAME": "정상",
+    "EDI_CODE": "643507270",
+    "BIZRNO": "1248700613"
+   }
+  ]
+ }
+}

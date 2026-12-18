@@ -1,0 +1,59 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "NORMAL SERVICE."
+  },
+  "body": {
+   "items": {
+    "item": [
+     {
+      "adtStaDd": 20250901,
+      "gnlNmCd": "640800ATB",
+      "injcPthNm": "내복",
+      "itmNm": "로수젯정10/10밀리그램_(1정)",
+      "mdsCd": 643507260,
+      "meftDivNo": 218,
+      "mnfEntpNm": "한미약품(주)",
+      "mxCprc": 1087,
+      "nomNm": 1,
+      "payTpNm": "급여",
+      "spcGnlTpNm": "전문",
+      "unit": "정"
+     },
+     {
+      "adtStaDd": 20250901,
+      "gnlNmCd": "640900ATB",
+      "injcPthNm": "내복",
+      "itmNm": "로수젯정10/20밀리그램_(1정)",
+      "mdsCd": 643507270,
+      "meftDivNo": 218,
+      "mnfEntpNm": "한미약품(주)",
+      "mxCprc": 1093,
+      "nomNm": 1,
+      "payTpNm": "급여",
+      "spcGnlTpNm": "전문",
+      "unit": "정"
+     },
+     {
+      "adtStaDd": 20250901,
+      "gnlNmCd": "640700ATB",
+      "injcPthNm": "내복",
+      "itmNm": "로수젯정10/5밀리그램_(1정)",
+      "mdsCd": 643507280,
+      "meftDivNo": 218,
+      "mnfEntpNm": "한미약품(주)",
+      "mxCprc": 779,
+      "nomNm": 1,
+      "payTpNm": "급여",
+      "spcGnlTpNm": "전문",
+      "unit": "정"
+     }
+    ]
+   },
+   "numOfRows": 3,
+   "pageNo": 1,
+   "totalCount": 4
+  }
+ }
+}
