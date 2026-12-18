@@ -11,8 +11,11 @@ import { AdSlot } from "./ad-slot";
 
 type Regions = Record<string, string[]>;
 
+// PC(lg 이상)에서 목록 열 너비. 열 이름 줄과 각 줄이 같이 쓴다
+const rowColumns = "lg:grid lg:grid-cols-[minmax(0,14rem)_4.5rem_minmax(0,1fr)_9rem_7.5rem] lg:items-center lg:gap-x-4";
+
 const selectClass =
-  "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring";
+  "h-10 w-full rounded-lg lg:h-12 border border-input bg-background px-3 text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring";
 
 export function HospitalSearch() {
   const [q, setQ] = useState("");
@@ -65,7 +68,7 @@ export function HospitalSearch() {
 
   return (
     <div className="flex flex-col gap-4">
-      <form role="search" className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+      <form role="search" className="flex flex-col gap-2 lg:flex-row" onSubmit={(e) => e.preventDefault()}>
         <Input
           type="search"
           aria-label="병의원 이름"
@@ -79,7 +82,7 @@ export function HospitalSearch() {
           autoComplete="off"
           autoFocus
         />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:w-96 lg:shrink-0">
           <select
             aria-label="시도"
             className={selectClass}
@@ -126,6 +129,16 @@ export function HospitalSearch() {
         {!shownError && shown && shown.total > 0 && (
           <>
             <p className="text-sm text-muted-foreground">{shown.total.toLocaleString()}곳</p>
+            <div aria-hidden className="hidden gap-2 border-t pt-2 text-xs text-muted-foreground lg:flex">
+              <div className={`flex-1 ${rowColumns}`}>
+                <span>기관명</span>
+                <span>종별</span>
+                <span>주소</span>
+                <span>사업자번호</span>
+                <span>상태</span>
+              </div>
+              <span className="w-20 shrink-0" />
+            </div>
             <ul className="divide-y border-y">
               {shown.items.map((h) => (
                 <li key={h.hiraId}>
@@ -177,24 +190,22 @@ function HospitalRow({ h }: { h: Hospital }) {
           aria-expanded={open}
           aria-controls={detailsId}
           onClick={() => setOpen((v) => !v)}
-          className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring sm:flex-row sm:items-center sm:gap-4"
+          className={`flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring ${rowColumns}`}
         >
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="font-medium">{h.name}</span>
-              <span className="text-xs text-muted-foreground">{h.kind}</span>
-              {status && status.tone !== "ok" && (
-                <Badge
-                  variant={status.tone === "danger" ? "destructive" : "outline"}
-                  className={status.tone === "warn" ? "border-amber-500 text-amber-700 dark:text-amber-400" : undefined}
-                >
-                  {status.text}
-                </Badge>
-              )}
-            </span>
-            <span className="truncate text-sm text-muted-foreground">{h.address}</span>
+          <span className="font-medium lg:truncate">{h.name}</span>
+          <span className="text-xs text-muted-foreground">{h.kind}</span>
+          {status && status.tone !== "ok" && (
+            <Badge
+              variant={status.tone === "danger" ? "destructive" : "outline"}
+              className={`lg:order-1 ${status.tone === "warn" ? "border-amber-500 text-amber-700 dark:text-amber-400" : ""}`}
+            >
+              {status.text}
+            </Badge>
+          )}
+          <span title={h.address} className="basis-full truncate text-sm text-muted-foreground lg:basis-auto">
+            {h.address}
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex basis-full items-center gap-1.5 lg:basis-auto">
             {bizno ? (
               <strong className="text-base font-semibold tabular-nums">{bizno}</strong>
             ) : (
@@ -206,11 +217,13 @@ function HospitalRow({ h }: { h: Hospital }) {
             <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
           </span>
         </button>
-        {bizno && (
-          <Button size="sm" variant="outline" aria-label="사업자번호 복사" onClick={copy} className="shrink-0">
+        {bizno ? (
+          <Button size="sm" variant="outline" aria-label="사업자번호 복사" onClick={copy} className="w-20 shrink-0">
             <Copy />
             {copied ? "복사됨" : "복사"}
           </Button>
+        ) : (
+          <span className="hidden w-20 shrink-0 lg:block" />
         )}
       </div>
       {open && (

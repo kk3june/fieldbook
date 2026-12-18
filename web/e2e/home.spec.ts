@@ -53,3 +53,24 @@ test("robots.txt는 API만 막는다", async ({ request }) => {
   expect(body).toContain("Allow: /");
   expect(body).toContain("Disallow: /api/");
 });
+
+test("PC에서는 한 곳이 한 줄이고 열 이름이 있다, 휴대폰에서는 주소가 아랫줄이다", async ({ page }, info) => {
+  await page.goto("/");
+  await page.getByRole("searchbox", { name: "병의원 이름" }).fill("서울대학교병원");
+  const row = page.getByRole("article", { name: "서울대학교병원" });
+  const name = await row.getByText("서울대학교병원", { exact: true }).boundingBox();
+  const address = await row.getByText("서울특별시 종로구 대학로 101").boundingBox();
+  const bizno = await row.getByText("208-82-01633").boundingBox();
+  const mid = (b: { y: number; height: number } | null) => b!.y + b!.height / 2;
+  if (info.project.name === "desktop") {
+    await expect(page.getByText("사업자번호", { exact: true })).toBeVisible();
+    expect(Math.abs(mid(address) - mid(name))).toBeLessThan(4);
+    expect(Math.abs(mid(bizno) - mid(name))).toBeLessThan(4);
+    const search = await page.getByRole("searchbox", { name: "병의원 이름" }).boundingBox();
+    const sido = await page.getByRole("combobox", { name: "시도" }).boundingBox();
+    expect(Math.abs(mid(sido) - mid(search))).toBeLessThan(4);
+  } else {
+    await expect(page.getByText("사업자번호", { exact: true })).toBeHidden();
+    expect(address!.y).toBeGreaterThan(name!.y + name!.height - 1);
+  }
+});
