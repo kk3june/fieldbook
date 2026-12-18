@@ -1,0 +1,32 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+import About from "./about/page";
+import Privacy from "./privacy/page";
+import Terms from "./terms/page";
+
+describe("안내·약관 페이지", () => {
+  test("서비스 안내: 출처와 한계, 확인 방법", () => {
+    render(<About />);
+    expect(screen.getByRole("heading", { level: 1, name: "서비스 안내" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "데이터 출처" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "번호가 없는 경우" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "영업 상태" })).toBeInTheDocument();
+    expect(screen.getByText(/국세청 홈택스/)).toBeInTheDocument();
+  });
+
+  test("개인정보처리방침: 운영자, 문의처, 광고 쿠키", () => {
+    render(<Privacy />);
+    expect(screen.getByRole("heading", { level: 1, name: "개인정보처리방침" })).toBeInTheDocument();
+    expect(screen.getAllByText(/3jun/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "kk3june@gmail.com" })).toBeInTheDocument();
+    expect(screen.getByText(/Google AdSense/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Google 광고 설정" })).toHaveAttribute("href", "https://adssettings.google.com");
+  });
+
+  test("이용약관: 정확성과 대량 수집 금지", () => {
+    render(<Terms />);
+    expect(screen.getByRole("heading", { level: 1, name: "이용약관" })).toBeInTheDocument();
+    expect(screen.getByText(/정확성을 보증하지 않습니다/)).toBeInTheDocument();
+    expect(screen.getByText(/자동화된 방법으로 대량/)).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,34 @@
+import { formatBizno } from "./hospital";
+
+export const SERVICE_NAME = "필드북";
+export const OPERATOR = "3jun";
+export const CONTACT_EMAIL = "kk3june@gmail.com";
+
+export const SOURCES = [
+  {
+    name: "근로복지공단 고용·산재보험 가입 현황",
+    use: "사업자등록번호",
+    asOf: "2025-12-31 기준",
+    url: "https://www.data.go.kr/data/15002150/fileData.do",
+  },
+  {
+    name: "건강보험심사평가원 전국 병의원 현황",
+    use: "기관명·종별·진료과목·주소·전화번호",
+    asOf: "2026년 9월 기준",
+    url: "https://www.data.go.kr/data/15051059/fileData.do",
+  },
+  {
+    name: "행정안전부 의원·병원 인허가 정보",
+    use: "영업·휴업·폐업 상태",
+    asOf: "매일 갱신(2일 전 기준)",
+    url: "https://www.data.go.kr/data/15045024/fileData.do",
+  },
+] as const;
+
+export function reportMailto(h: { name: string; address: string; bizno: string | null }) {
+  const p = new URLSearchParams({
+    subject: `[필드북 오류 신고] ${h.name}`,
+    body: `기관명: ${h.name}\n주소: ${h.address}\n표시된 사업자번호: ${formatBizno(h.bizno) ?? "없음"}\n\n틀린 내용과 올바른 정보:\n`,
+  });
+  return `mailto:${CONTACT_EMAIL}?${p.toString().replace(/\+/g, "%20")}`;
+}

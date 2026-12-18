@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
+import Script from "next/script";
+import { SiteFooter } from "@/components/site-footer";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -10,9 +13,14 @@ const pretendard = localFont({
   display: "swap",
 });
 
+const site = process.env.NEXT_PUBLIC_SITE_URL;
+const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+
 export const metadata: Metadata = {
-  title: { default: "필드북", template: "%s · 필드북" },
-  description: "제약 영업을 위한 현장 업무 도구",
+  ...(site && { metadataBase: new URL(site) }),
+  title: { default: "병의원 사업자등록번호 조회 · 필드북", template: "%s · 필드북" },
+  description: "전국 병원·의원·치과·한의원의 사업자등록번호와 영업 상태를 이름으로 찾습니다. 제약 영업을 위한 현장 업무 도구.",
+  ...(adClient && { other: { "google-adsense-account": adClient } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,6 +31,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="text-lg font-bold tracking-tight text-primary">필드북</Link>
         </header>
         {children}
+        <SiteFooter />
+        <Analytics />
+        {adClient && (
+          <Script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

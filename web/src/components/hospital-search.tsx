@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatBizno, matchNote, shortDepts, statusLabel, type Hospital, type SearchResult } from "@/lib/hospital";
+import { reportMailto } from "@/lib/site";
+import { AdSlot } from "./ad-slot";
 
 type Regions = Record<string, string[]>;
 
@@ -112,6 +114,8 @@ export function HospitalSearch() {
         </div>
       </form>
 
+      <AdSlot />
+
       <section aria-live="polite" aria-busy={loading} className="flex flex-col gap-3">
         {shownError && <p className="py-6 text-center text-muted-foreground">{shownError}</p>}
         {!shownError && !shown && (
@@ -206,6 +210,9 @@ function HospitalCard({ h }: { h: Hospital }) {
           )}
         </div>
         {note && <p className={h.matchMethod === "이름+시군구" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{note}</p>}
+        <a href={reportMailto(h)} className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline">
+          정보가 틀렸나요? 신고하기
+        </a>
       </CardContent>
     </Card>
   );

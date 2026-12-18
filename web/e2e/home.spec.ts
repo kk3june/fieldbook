@@ -35,3 +35,20 @@ test("검색 → 결과 → 번호 복사 → 다음 쪽", async ({ page }) => {
   await expect(page.getByRole("article", { name: "두번째쪽병원" })).toBeVisible();
   await expect(page.getByText("2 / 2쪽")).toBeVisible();
 });
+
+test("바닥글에서 안내·개인정보처리방침·이용약관으로 간다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "개인정보처리방침" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "개인정보처리방침" })).toBeVisible();
+  await expect(page).toHaveTitle("개인정보처리방침 · 필드북");
+  await page.getByRole("contentinfo").getByRole("link", { name: "이용약관" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "이용약관" })).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "서비스 안내" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "서비스 안내" })).toBeVisible();
+});
+
+test("robots.txt는 API만 막는다", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  expect(body).toContain("Allow: /");
+  expect(body).toContain("Disallow: /api/");
+});

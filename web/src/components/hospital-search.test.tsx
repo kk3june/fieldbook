@@ -53,6 +53,13 @@ describe("HospitalSearch", () => {
     expect(searchCalls().at(-1)).toBe("/api/hospitals/search?q=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%EB%B3%91%EC%9B%90&page=1");
   });
 
+  test("카드마다 오류 신고 메일 링크가 있다", async () => {
+    await typeQuery("서울대학교병원");
+    const card = await screen.findByRole("article", { name: "서울대학교병원" });
+    const link = within(card).getByRole("link", { name: "정보가 틀렸나요? 신고하기" });
+    expect(link.getAttribute("href")).toMatch(/^mailto:kk3june@gmail\.com\?subject=/);
+  });
+
   test("복사 버튼은 하이픈 없는 번호를 복사한다", async () => {
     const user = await typeQuery("서울대학교병원");
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
