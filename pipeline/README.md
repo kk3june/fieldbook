@@ -6,6 +6,7 @@
 cd pipeline
 uv sync
 uv run pytest            # 단위 테스트 (원본 파일 없이 돈다)
+FIELDBOOK_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres uv run pytest -m db   # 로컬 Supabase 적재 테스트
 ```
 
 ## 병의원 사업자등록번호 (`fieldbook_pipeline.bizno`)
@@ -27,6 +28,15 @@ uv run pytest            # 단위 테스트 (원본 파일 없이 돈다)
 
 ```bash
 uv run python -m fieldbook_pipeline.bizno.run <심평원 폴더> <근로복지공단 폴더> data/hospitals_with_bizno.csv
+```
+
+### DB에 넣기
+
+`hospitals` 테이블을 CSV 내용으로 통째로 바꾼다. 테이블과 검색 함수는 `supabase/migrations/`에 있다.
+
+```bash
+FIELDBOOK_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+uv run python -m fieldbook_pipeline.bizno.load data/hospitals_with_bizno.csv
 ```
 
 ### 매칭 규칙

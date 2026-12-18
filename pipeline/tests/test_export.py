@@ -45,3 +45,10 @@ def test_columns_and_csv_encoding(tmp_path):
     assert raw.startswith(b"\xef\xbb\xbf")  # 엑셀에서 한글이 깨지지 않게 BOM을 붙인다
     with open(out, encoding="utf-8-sig", newline="") as f:
         assert next(csv.reader(f)) == COLUMNS
+
+
+def test_keeps_hira_id_as_first_column():
+    # 3단계에서 행정안전부 인허가 데이터와 연결할 고유 키다
+    [row] = build_rows([rec("연세내과의원", code="A1")], [])
+    assert COLUMNS[0] == "암호화요양기호"
+    assert row["암호화요양기호"] == "A1"

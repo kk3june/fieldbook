@@ -3,7 +3,9 @@ name = "fieldbook-pipeline"
 version = "0.1.0"
 description = "필드북 공공데이터 수집·매칭 파이프라인"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "psycopg[binary]>=3.2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -17,4 +19,7 @@ packages = ["src/fieldbook_pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["golden: 원본 공공데이터 파일이 있어야 돌아가는 회귀 테스트"]
+markers = [
+    "golden: 원본 공공데이터 파일이 있어야 돌아가는 회귀 테스트",
+    "db: FIELDBOOK_DB_URL의 Postgres(로컬 Supabase)가 있어야 돌아가는 테스트",
+]
