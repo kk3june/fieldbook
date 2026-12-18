@@ -1,6 +1,7 @@
 import { formatBizno } from "./hospital";
 
 export const SERVICE_NAME = "필드북";
+export const SITE_URL = "https://fieldbook.co.kr/";
 export const OPERATOR = "3jun";
 export const CONTACT_EMAIL = "kk3june@gmail.com";
 
