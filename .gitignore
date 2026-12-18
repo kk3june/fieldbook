@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 원본 공공데이터와 생성물은 저장소에 넣지 않는다
+pipeline/data/
+*.zip
+
+# 환경 변수
+.env*
+
+.DS_Store
