@@ -57,3 +57,28 @@ uv run python -m fieldbook_pipeline.bizno.load data/hospitals_with_bizno.csv
 FIELDBOOK_HIRA_DIR=<심평원 폴더> FIELDBOOK_KCOMWEL_DIR=<근로복지공단 폴더> \
 FIELDBOOK_REFERENCE_CSV=<이전 결과 CSV, 선택> uv run pytest -m golden
 ```
+
+## 병의원 영업상태 (`fieldbook_pipeline.lofi`)
+
+행정안전부 지방행정 인허가 데이터(건강_의원·건강_병원)를 `medical_licenses`에 넣고, 심평원 병의원과 연결해 `hospital_status`(영업·휴업·폐업)를 만든다.
+
+| 원본 | 공공데이터포털 | 갱신 |
+| --- | --- | --- |
+| 행정안전부_건강_의원 (파일·API) | [15045024](https://www.data.go.kr/data/15045024/fileData.do), [15154874](https://www.data.go.kr/data/15154874/openapi.do) | 매일, 2일 전 기준 |
+| 행정안전부_건강_병원 (API) | [15154458](https://www.data.go.kr/data/15154458/openapi.do) | 매일, 2일 전 기준 |
+
+API는 개발 계정 하루 요청 한도(약 1,000회)가 있어 의원 전체(약 1,263쪽)를 하루에 받을 수 없다. 초기 적재는 포털에서 브라우저로 받은 CSV로 하고, 이후에는 API 변동분만 받는다.
+
+```bash
+# 초기 적재: 포털 CSV(건강_의원.csv) + 병원 API 전체
+DATA_GO_KR_KEY=... uv run python -m fieldbook_pipeline.lofi.fetch data/licenses.jsonl            # 의원·병원 API 전체(한도 주의)
+FIELDBOOK_DB_URL=... uv run python -m fieldbook_pipeline.lofi.sync ~/Downloads/건강_의원.csv data/licenses.jsonl
+
+# 매일: 마지막 갱신 시점 이후 변동분
+DATA_GO_KR_KEY=... uv run python -m fieldbook_pipeline.lofi.fetch data/delta.jsonl 20261217000000
+FIELDBOOK_DB_URL=... uv run python -m fieldbook_pipeline.lofi.sync data/delta.jsonl
+```
+
+연결 규칙: 기관명+도로명주소가 같은 인허가 기록을 잇는다. 폐업은 폐업일이 개설일 이후이고 인허가일이 개설일과 30일 안인 기록일 때만 판정한다. 같은 자리의 이전 사업장 기록으로 영업 중인 곳을 폐업으로 잘못 보이지 않기 위해서다.
+
+2026-12-18 실측: 79,899곳 중 79,081곳(99.0%) 연결, 영업 78,359·휴업 278·폐업 444곳.

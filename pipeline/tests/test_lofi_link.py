@@ -62,7 +62,7 @@ def test_open_record_wins_over_closed_record():
 
 def test_latest_closure_is_used():
     recs = [lic("M1", status="closed", closed_on=D(2020, 1, 1)), lic("M2", status="closed", closed_on=D(2026, 6, 1))]
-    assert one(hosp(opened_on=D(2010, 1, 1)), recs).closed_on == D(2026, 6, 1)
+    assert one(hosp(opened_on=D(2015, 3, 2)), recs).closed_on == D(2026, 6, 1)
 
 
 def test_suspension_keeps_its_period():
@@ -91,3 +91,16 @@ def test_each_hospital_is_resolved_separately():
                          lot="부산광역시 해운대구 우동 1")]
     out = link_status([a, b], recs)
     assert (out["A"].status, out["B"].status) == ("open", "closed")
+
+
+def test_closure_on_opening_day_belongs_to_a_previous_business():
+    # 이전 원장이 폐업한 날 새 원장이 개설하는 양도
+    assert one(hosp(opened_on=D(2011, 6, 30)), [lic(status="closed", closed_on=D(2011, 6, 30))]) is None
+
+
+def test_closure_needs_license_date_matching_opening_date():
+    # 인허가일이 개설일과 30일 넘게 다르면 다른 사업장일 수 있어 폐업으로 표시하지 않는다
+    far = lic(status="closed", closed_on=D(2024, 10, 1))  # 인허가일 2015-03-01
+    assert one(hosp(opened_on=D(2016, 1, 4)), [far]) is None
+    near = lic(status="closed", closed_on=D(2024, 10, 1))
+    assert one(hosp(opened_on=D(2015, 3, 30)), [near]).status == "closed"

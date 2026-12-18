@@ -27,3 +27,23 @@ def test_sync_refuses_empty_file(tmp_path):
     path.write_text("")
     with pytest.raises(SystemExit, match="비어 있다"):
         main(str(path))
+
+
+def test_read_any_picks_reader_by_file(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    import pytest
+
+    from fieldbook_pipeline.lofi.sync import read_any
+
+    fixture = Path(__file__).parent / "fixtures" / "lofi_clinics_file.csv"
+    clinics = tmp_path / "건강_의원.csv"
+    hospitals = tmp_path / "건강_병원.csv"
+    other = tmp_path / "건강_의료법인.csv"
+    for p in (clinics, hospitals, other):
+        shutil.copy(fixture, p)
+    assert {x.source for x in read_any(clinics)} == {"clinics"}
+    assert {x.source for x in read_any(hospitals)} == {"hospitals"}
+    with pytest.raises(SystemExit, match="의원인지 병원인지"):
+        read_any(other)
