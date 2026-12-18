@@ -84,3 +84,26 @@ FIELDBOOK_DB_URL=... uv run python -m fieldbook_pipeline.lofi.sync data/delta.js
 연결 규칙: 기관명+도로명주소가 같은 인허가 기록을 잇는다. 폐업은 폐업일이 개설일 이후이고 인허가일이 개설일과 30일 안인 기록일 때만 판정한다. 같은 자리의 이전 사업장 기록으로 영업 중인 곳을 폐업으로 잘못 보이지 않기 위해서다.
 
 2026-12-18 실측: 79,899곳 중 79,081곳(99.0%) 연결, 영업 78,359·휴업 278·폐업 444곳.
+
+## 의약품 제품 (`fieldbook_pipeline.drug`)
+
+식약처 의약품 제품 허가정보(상세·목록)와 심평원 약가기준정보를 받아 `products`·`drug_prices`에 통째로 넣는다. 공개 조회는 이후 단계의 RPC로만 연다. 숨김·보정은 `private.product_publication`에 따로 둔다.
+
+| 원본 | 내용 | 호출 수(2026-12) |
+| --- | --- | --- |
+| 식약처 DrugPrdtPrmsnInfoService08 상세 | 품목명·업체·성분·전문/일반·취하·ATC·보험코드·효능효과·용법용량 원문 | 427쪽(100건씩) |
+| 식약처 DrugPrdtPrmsnInfoService08 목록 | 분류번호(예: [02180]동맥경화용제)·낱알 사진 주소 | 86쪽(500건씩) |
+| 심평원 dgamtCrtrInfoService1.2 | 보험코드별 성분코드·급여 구분·상한가 | 제약사 334곳 × 1~3쪽 |
+
+```bash
+DATA_GO_KR_KEY=... uv run python -m fieldbook_pipeline.drug.fetch data/drug                   # 전부
+DATA_GO_KR_KEY=... uv run python -m fieldbook_pipeline.drug.fetch data/drug hira_price.jsonl  # 약가만 다시
+FIELDBOOK_DB_URL=... uv run python -m fieldbook_pipeline.drug.load data/drug
+```
+
+- 심평원 약가 API는 조건 없이 부르면 0건을 돌려준다(2026-12-18 확인, 12-16에는 전체가 왔다). 그래서 보험코드가 있는 품목의 제약사 이름(법인 표기 제외)으로 나눠 부른다. 받은 제약사는 `hira_price.parts/`에 남겨 중단 후 이어 받는다.
+- 심평원은 `ResourceLimitException`이 몇 시간씩 이어질 때가 있다. 쪽마다 다시 시도하고, 계속 실패하면 멈춘다. 전체가 0건이거나 한쪽 자료가 비면 기존 DB를 지우지 않는다.
+- 상세 응답의 사용상의주의사항 원문 등은 저장하지 않는다(2.3GB → 219MB).
+- 같은 성분은 심평원 성분코드 앞 4자리(성분 4 + 함량 2 + 투여경로 1 + 제형 2)로 묶는다. 복합제는 함량 조합마다 코드가 달라(로수젯 6407·6408·6409) 함량별로 나뉜다.
+
+2026-12-19 실측: 품목 42,670개(정상 35,173: 전문 26,595·일반 8,578), 약가 25,012개. 정상 품목 중 보험코드 있음 20,285개, 약가 연결 20,063개(98.9%). 연결 안 된 코드 241개 중 237개는 조건 없이 받은 시험 수집(12-16)에도 없던 코드로, 식약처 쪽에 남은 옛 코드다. 시험 수집 7개사는 보험코드 있는 1,757개가 모두 연결된다.
