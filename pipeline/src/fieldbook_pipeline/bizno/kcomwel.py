@@ -30,9 +30,21 @@ def industry_name(row):
     return (row.get("고용보험 업종명(제11차)") or row.get("고용보험 업종명", ""))[:15]
 
 
+_WEIGHTS = (1, 3, 7, 1, 3, 7, 1, 3, 5)
+
+
+def valid_bizno(bizno):
+    """국세청 사업자등록번호 검증번호(10번째 자리)가 맞는지."""
+    if len(bizno) != 10 or not bizno.isdigit():
+        return False
+    d = [int(c) for c in bizno]
+    s = sum(a * w for a, w in zip(d, _WEIGHTS)) + d[8] * 5 // 10
+    return (10 - s % 10) % 10 == d[9]
+
+
 def category(row):
-    """'med'(병의원), 'pharm'(약국), 매칭 후보가 아니면 None."""
-    if len(row.get("사업자등록번호", "")) != 10:
+    """'med'(병의원), 'pharm'(약국), 매칭 후보가 아니면 None. 번호가 검증을 통과하지 못해도 None."""
+    if not valid_bizno(row.get("사업자등록번호", "")):
         return None
     code, name = industry_code(row), row.get("사업장명", "")
     medical = code.startswith("86") or code.startswith("4781") or (code == "" and _MEDICAL_NAME.search(name))
