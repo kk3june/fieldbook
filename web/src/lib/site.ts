@@ -2,6 +2,10 @@ import { formatBizno } from "./hospital";
 
 export const SERVICE_NAME = "필드북";
 export const SITE_URL = "https://fieldbook.co.kr/";
+
+// 병의원 페이지 사이트맵: 한 개에 4만 곳씩 두 개(번호가 있는 곳 약 6.9만, 8만까지 담는다)
+export const HOSPITAL_SITEMAP_SIZE = 40000;
+export const HOSPITAL_SITEMAP_IDS = [0, 1];
 export const OPERATOR = "3jun";
 export const CONTACT_EMAIL = "kk3june@gmail.com";
 

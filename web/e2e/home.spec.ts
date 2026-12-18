@@ -85,3 +85,12 @@ test("PC에서 자주 묻는 질문은 검색창과 같은 폭으로 두 단, �
   if (info.project.name === "desktop") expect(Math.abs(q2!.y - q1!.y)).toBeLessThan(2);
   else expect(q2!.y).toBeGreaterThan(q1!.y);
 });
+
+test("안내 페이지와 없는 페이지의 본문은 PC에서도 로고와 같은 왼쪽 선에서 시작한다", async ({ page }) => {
+  for (const path of ["/about", "/hospital/not-a-page"]) {
+    await page.goto(path);
+    const logo = await page.getByRole("link", { name: "필드북" }).boundingBox();
+    const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
+    expect(Math.abs(h1!.x - logo!.x)).toBeLessThan(2);
+  }
+});

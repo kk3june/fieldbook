@@ -2,6 +2,7 @@ export type HospitalStatus = "open" | "suspended" | "closed";
 
 export type Hospital = {
   hiraId: string;
+  pageId: string;
   name: string;
   kind: string;
   depts: string;
@@ -15,6 +16,10 @@ export type Hospital = {
   closedOn: string | null;
   suspendedFrom: string | null;
   suspendedTo: string | null;
+};
+
+export type HospitalPage = Omit<Hospital, "hiraId"> & {
+  sameName: { pageId: string; address: string; bizno: string | null }[];
 };
 
 export type SearchResult = { total: number; page: number; pageSize: number; items: Hospital[] };

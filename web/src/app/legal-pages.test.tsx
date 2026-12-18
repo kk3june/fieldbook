@@ -12,6 +12,13 @@ describe("안내·약관 페이지", () => {
     expect(screen.getByRole("heading", { name: "번호가 없는 경우" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "영업 상태" })).toBeInTheDocument();
     expect(screen.getByText(/국세청 홈택스/)).toBeInTheDocument();
+    expect(screen.queryByText(/매일 반영/)).toBeNull();
+  });
+
+  test("서비스 안내: 병의원이 페이지 삭제를 요청하는 방법", () => {
+    render(<About />);
+    expect(screen.getByRole("heading", { name: "병의원 페이지 삭제 요청" })).toBeInTheDocument();
+    expect(screen.getByText(/페이지를 지우고 검색 엔진에도 삭제를 요청/)).toBeInTheDocument();
   });
 
   test("개인정보처리방침: 운영자, 문의처, 광고 쿠키", () => {

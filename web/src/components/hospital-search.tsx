@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight, Copy } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { formatBizno, matchNote, shortDepts, statusLabel, type Hospital, type SearchResult } from "@/lib/hospital";
 import { reportMailto } from "@/lib/site";
 import { AdSlot } from "./ad-slot";
+import { CopyButton } from "./copy-button";
 
 type Regions = Record<string, string[]>;
 
@@ -164,22 +166,10 @@ export function HospitalSearch() {
 
 function HospitalRow({ h }: { h: Hospital }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const status = statusLabel(h);
   const note = matchNote(h.matchMethod, h.bizno);
   const bizno = formatBizno(h.bizno);
   const detailsId = `detail-${h.hiraId}`;
-
-  async function copy() {
-    if (!h.bizno) return;
-    try {
-      await navigator.clipboard.writeText(h.bizno);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // 클립보드가 막혀 있어도 번호는 화면에 남아 있다
-    }
-  }
 
   return (
     <article aria-label={h.name} className="py-2.5">
@@ -217,11 +207,8 @@ function HospitalRow({ h }: { h: Hospital }) {
             <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
           </span>
         </button>
-        {bizno ? (
-          <Button size="sm" variant="outline" aria-label="사업자번호 복사" onClick={copy} className="w-20 shrink-0">
-            <Copy />
-            {copied ? "복사됨" : "복사"}
-          </Button>
+        {h.bizno ? (
+          <CopyButton value={h.bizno} className="w-20 shrink-0" />
         ) : (
           <span className="hidden w-20 shrink-0 lg:block" />
         )}
@@ -241,6 +228,9 @@ function HospitalRow({ h }: { h: Hospital }) {
             </p>
           )}
           {note && <p className={h.matchMethod === "이름+시군구" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{note}</p>}
+          <Link href={`/hospital/${h.pageId}`} aria-label={`${h.name} 페이지`} className="self-start underline-offset-2 hover:underline">
+            이 병의원 페이지 보기
+          </Link>
           <a href={reportMailto(h)} className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline">
             정보가 틀렸나요? 신고하기
           </a>

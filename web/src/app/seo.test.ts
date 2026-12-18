@@ -8,7 +8,11 @@ test("검색 엔진은 화면을 보고 API는 보지 않는다", () => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://fieldbook.co.kr");
   expect(robots()).toEqual({
     rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-    sitemap: "https://fieldbook.co.kr/sitemap.xml",
+    sitemap: [
+      "https://fieldbook.co.kr/sitemap.xml",
+      "https://fieldbook.co.kr/hospital/sitemap/0.xml",
+      "https://fieldbook.co.kr/hospital/sitemap/1.xml",
+    ],
   });
 });
 

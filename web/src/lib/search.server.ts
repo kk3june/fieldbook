@@ -1,11 +1,12 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Hospital, HospitalStatus, SearchResult } from "./hospital";
+import { cacheLife } from "next/cache";
+import type { Hospital, HospitalPage, HospitalStatus, SearchResult } from "./hospital";
 
 export const PAGE_SIZE = 20;
 
 type Row = {
-  hira_id: string; name: string; kind: string; depts: string; specialist_depts: string; bizno: string | null;
+  hira_id: string; page_id: string; name: string; kind: string; depts: string; specialist_depts: string; bizno: string | null;
   match_method: string | null; sido: string; sggu: string; address: string; phone: string | null;
   status: HospitalStatus | null; closed_on: string | null; suspended_from: string | null; suspended_to: string | null;
   total: number;
@@ -23,7 +24,7 @@ function db() {
 
 export function toHospital(r: Row): Hospital {
   return {
-    hiraId: r.hira_id, name: r.name, kind: r.kind, depts: r.depts, sido: r.sido, sggu: r.sggu, address: r.address,
+    hiraId: r.hira_id, pageId: r.page_id, name: r.name, kind: r.kind, depts: r.depts, sido: r.sido, sggu: r.sggu, address: r.address,
     phone: r.phone, bizno: r.bizno, matchMethod: r.match_method, status: r.status, closedOn: r.closed_on,
     suspendedFrom: r.suspended_from, suspendedTo: r.suspended_to,
   };
@@ -46,4 +47,40 @@ export async function listRegions(): Promise<Regions> {
   const out: Regions = {};
   for (const r of (data ?? []) as { sido: string; sggu: string }[]) (out[r.sido] ??= []).push(r.sggu);
   return out;
+}
+
+type PageRow = Omit<Row, "hira_id" | "specialist_depts" | "total"> & {
+  same_name: { page_id: string; address: string; bizno: string | null }[];
+};
+
+export function toHospitalPage(r: PageRow): HospitalPage {
+  return {
+    pageId: r.page_id, name: r.name, kind: r.kind, depts: r.depts, sido: r.sido, sggu: r.sggu, address: r.address,
+    phone: r.phone, bizno: r.bizno, matchMethod: r.match_method, status: r.status, closedOn: r.closed_on,
+    suspendedFrom: r.suspended_from, suspendedTo: r.suspended_to,
+    sameName: r.same_name.map((o) => ({ pageId: o.page_id, address: o.address, bizno: o.bizno })),
+  };
+}
+
+export function isPageId(id: string) {
+  return /^[0-9a-f]{10}$/.test(id);
+}
+
+// 병의원 페이지는 처음 열 때 만들고 하루 동안 저장한다(데이터는 길어야 하루 한 번 바뀐다)
+export async function getHospitalPage(pageId: string): Promise<HospitalPage | null> {
+  "use cache";
+  cacheLife("days");
+  if (!isPageId(pageId)) return null;
+  const { data, error } = await db().rpc("hospital_page", { p_page_id: pageId });
+  if (error) throw new Error(`hospital_page: ${error.message}`);
+  const row = ((data ?? []) as PageRow[])[0];
+  return row ? toHospitalPage(row) : null;
+}
+
+export async function getHospitalPageIds(offset: number, limit: number): Promise<string[]> {
+  "use cache";
+  cacheLife("days");
+  const { data, error } = await db().rpc("hospital_page_ids", { p_offset: offset, p_limit: limit });
+  if (error) throw new Error(`hospital_page_ids: ${error.message}`);
+  return (data ?? []) as string[];
 }

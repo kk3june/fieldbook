@@ -5,7 +5,7 @@ import type { Hospital } from "@/lib/hospital";
 import { HospitalSearch } from "./hospital-search";
 
 const base: Hospital = {
-  hiraId: "H1", name: "서울대학교병원", kind: "상급종합", depts: "내과, 외과", sido: "서울", sggu: "종로구",
+  hiraId: "H1", pageId: "33112ee14e", name: "서울대학교병원", kind: "상급종합", depts: "내과, 외과", sido: "서울", sggu: "종로구",
   address: "서울특별시 종로구 대학로 101", phone: "1588-5700", bizno: "2088201633", matchMethod: "이름+우편번호",
   status: "open", closedOn: null, suspendedFrom: null, suspendedTo: null,
 };
@@ -63,6 +63,7 @@ describe("HospitalSearch", () => {
     expect(within(row).getByText("영업 중")).toBeInTheDocument();
     expect(within(row).getByText("내과, 외과")).toBeInTheDocument();
     expect(within(row).getByRole("link", { name: "1588-5700" })).toHaveAttribute("href", "tel:1588-5700");
+    expect(within(row).getByRole("link", { name: "서울대학교병원 페이지" })).toHaveAttribute("href", "/hospital/33112ee14e");
     const link = within(row).getByRole("link", { name: "정보가 틀렸나요? 신고하기" });
     expect(link.getAttribute("href")).toMatch(/^mailto:kk3june@gmail\.com\?subject=/);
   });
