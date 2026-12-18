@@ -21,6 +21,11 @@ export default function Privacy() {
 
       <h2>광고와 쿠키</h2>
       <p>
+        Google Analytics 4가 활성화되면 Google은 쿠키를 사용해 페이지 조회, 유입 경로, 기기·브라우저 정보를 수집하고
+        서비스 이용 통계를 제공합니다. 브라우저 설정에서 쿠키를 차단하거나{" "}
+        <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics 차단 도구</a>를 사용할 수 있습니다.
+      </p>
+      <p>
         서비스는 Google AdSense 광고를 게재합니다. Google 등 제3자 광고 사업자는 쿠키를 사용해 이용자의 이 사이트 및 다른
         사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다. 맞춤 광고는{" "}
         <a href="https://adssettings.google.com">Google 광고 설정</a>에서 끌 수 있고, 자세한 내용은{" "}

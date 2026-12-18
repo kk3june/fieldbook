@@ -15,6 +15,7 @@ const pretendard = localFont({
 
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
 
 export const metadata: Metadata = {
   ...(site && { metadataBase: new URL(site) }),
@@ -37,6 +38,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter />
         <Analytics />
+        {gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId) && (
+          <>
+            <Script id="gtm-init" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            `}</Script>
+            <Script src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} strategy="afterInteractive" />
+          </>
+        )}
         {adClient && (
           <Script
             async
