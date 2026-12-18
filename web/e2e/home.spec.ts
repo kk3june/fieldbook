@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const hospital = {
-  hiraId: "H1", name: "서울대학교병원", kind: "상급종합", depts: "내과, 외과", sido: "서울", sggu: "종로구",
+  hiraId: "H1", pageId: "33112ee14e", name: "서울대학교병원", kind: "상급종합", depts: "내과, 외과", sido: "서울", sggu: "종로구",
   address: "서울특별시 종로구 대학로 101", phone: "1588-5700", bizno: "2088201633", matchMethod: "이름+우편번호",
   status: "open", closedOn: null, suspendedFrom: null, suspendedTo: null,
 };
@@ -73,4 +73,15 @@ test("PC에서는 한 곳이 한 줄이고 열 이름이 있다, 휴대폰에서
     await expect(page.getByText("사업자번호", { exact: true })).toBeHidden();
     expect(address!.y).toBeGreaterThan(name!.y + name!.height - 1);
   }
+});
+
+test("PC에서 자주 묻는 질문은 검색창과 같은 폭으로 두 단, 휴대폰은 한 단", async ({ page }, info) => {
+  await page.goto("/");
+  const form = await page.getByRole("search").boundingBox();
+  const faq = await page.getByRole("region", { name: "자주 묻는 질문" }).boundingBox();
+  expect(Math.abs(faq!.width - form!.width)).toBeLessThan(2);
+  const q1 = await page.getByRole("heading", { level: 3, name: "병원·의원 사업자등록번호는 어떻게 조회하나요?" }).boundingBox();
+  const q2 = await page.getByRole("heading", { level: 3, name: /확인 불가/ }).boundingBox();
+  if (info.project.name === "desktop") expect(Math.abs(q2!.y - q1!.y)).toBeLessThan(2);
+  else expect(q2!.y).toBeGreaterThan(q1!.y);
 });

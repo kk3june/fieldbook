@@ -43,14 +43,16 @@ export default function Home() {
         <p className="text-muted-foreground">전국 병원·의원·치과·한의원의 사업자등록번호와 영업 상태를 이름으로 찾습니다.</p>
       </section>
       <HospitalSearch />
-      <section aria-labelledby="faq" className="mt-6 flex max-w-3xl flex-col gap-4 border-t pt-6 text-sm">
+      <section aria-labelledby="faq" className="mt-6 flex flex-col gap-4 border-t pt-6 text-sm">
         <h2 id="faq" className="text-lg font-semibold">자주 묻는 질문</h2>
-        {faq.map(({ q, a }) => (
-          <div key={q} className="flex flex-col gap-1">
-            <h3 className="font-medium">{q}</h3>
-            <p className="text-muted-foreground">{a}</p>
-          </div>
-        ))}
+        <div className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
+          {faq.map(({ q, a }) => (
+            <div key={q} className="flex flex-col gap-1">
+              <h3 className="font-medium">{q}</h3>
+              <p className="text-muted-foreground">{a}</p>
+            </div>
+          ))}
+        </div>
       </section>
     </main>
   );
