@@ -10,7 +10,7 @@ export async function generateSitemaps() {
 }
 
 export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
-  await connection(); // 빌드 때 DB 없이도 되도록 요청 때 만든다(결과는 getHospitalPageIds가 하루 저장)
+  await connection(); // 공개 제외가 다음 사이트맵 요청부터 반영되도록 매번 읽는다
   const id = Number(await props.id);
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const ids = await getHospitalPageIds(id * SITEMAP_SIZE, SITEMAP_SIZE);

@@ -31,7 +31,7 @@ test("검색 → 결과 → 번호 복사 → 펼쳐 보기 → 다음 쪽", asy
   await expect(card.getByText("복사됨")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("2088201633");
   await card.getByRole("button", { name: "서울대학교병원 자세히" }).click();
-  await expect(card.getByText("영업 중")).toBeVisible();
+  await expect(card.getByText("인허가상 영업")).toBeVisible();
   await page.getByRole("button", { name: "다음 쪽" }).click();
   await expect(page.getByRole("article", { name: "두번째쪽병원" })).toBeVisible();
   await expect(page.getByText("2 / 2쪽")).toBeVisible();

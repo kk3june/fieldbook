@@ -2,6 +2,8 @@
 
 공공데이터를 받아 서비스용 데이터를 만드는 Python 코드. 테스트는 pytest로 돌린다.
 
+병의원 번호 보정·공개 제외는 [정보 정정 운영 절차](../docs/정보정정운영.md)의 `fieldbook_pipeline.publication` 명령으로 처리한다. 원천 행만 고치면 다음 적재 때 복구되므로 별도 공개 정책을 사용한다.
+
 ```bash
 cd pipeline
 uv sync

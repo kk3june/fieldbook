@@ -60,7 +60,7 @@ describe("HospitalSearch", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(within(row).getByText("영업 중")).toBeInTheDocument();
+    expect(within(row).getByText("인허가상 영업")).toBeInTheDocument();
     expect(within(row).getByText("내과, 외과")).toBeInTheDocument();
     expect(within(row).getByRole("link", { name: "1588-5700" })).toHaveAttribute("href", "tel:1588-5700");
     expect(within(row).getByRole("link", { name: "서울대학교병원 페이지" })).toHaveAttribute("href", "/hospital/33112ee14e");
@@ -87,19 +87,22 @@ describe("HospitalSearch", () => {
     const user = await typeQuery("서울대학교병원");
     const row = await screen.findByRole("article", { name: "서울대학교병원" });
     expect(within(row).getByText("확인 불가")).toBeInTheDocument();
-    expect(within(row).getByText("폐업 2026-11-30")).toBeInTheDocument();
+    expect(within(row).getByText("인허가상 폐업 2026-11-30")).toBeInTheDocument();
     expect(within(row).queryByRole("button", { name: "사업자번호 복사" })).toBeNull();
     await user.click(within(row).getByRole("button", { name: "서울대학교병원 자세히" }));
     expect(within(row).getByText(/찾지 못했습니다/)).toBeInTheDocument();
   });
 
-  test("시군구만으로 연결된 번호는 펼치지 않아도 확인 필요로 보인다", async () => {
+  test("공개 보류된 번호는 복사할 수 없고 연결 한계를 안내한다", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      url.startsWith("/api/regions") ? { ok: true, json: async () => ({}) } : respond([{ ...base, matchMethod: "이름+시군구" }]),
+      url.startsWith("/api/regions") ? { ok: true, json: async () => ({}) } : respond([{ ...base, bizno: null, matchMethod: "이름+시군구" }]),
     );
-    await typeQuery("서울대학교병원");
+    const user = await typeQuery("서울대학교병원");
     const row = await screen.findByRole("article", { name: "서울대학교병원" });
-    expect(within(row).getByText("확인 필요")).toBeInTheDocument();
+    expect(within(row).getByText("확인 불가")).toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: "사업자번호 복사" })).toBeNull();
+    await user.click(within(row).getByRole("button", { name: "서울대학교병원 자세히" }));
+    expect(within(row).getByText(/연결 근거가 충분하지 않아/)).toBeInTheDocument();
   });
 
   test("지역을 고르면 그 지역으로 검색한다", async () => {

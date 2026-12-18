@@ -30,6 +30,8 @@ export const SOURCES = [
   },
 ] as const;
 
+export const STATUS_NOTICE = `행정안전부 의료기관 인허가 정보 · ${SOURCES[2].asOf}. 국세청 사업자등록 상태와 다를 수 있습니다.`;
+
 export function reportMailto(h: { name: string; address: string; bizno: string | null }) {
   const p = new URLSearchParams({
     subject: `[필드북 오류 신고] ${h.name}`,

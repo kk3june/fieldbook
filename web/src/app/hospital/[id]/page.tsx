@@ -5,12 +5,7 @@ import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { formatBizno, matchNote, statusLabel, type HospitalPage } from "@/lib/hospital";
 import { getHospitalPage } from "@/lib/search.server";
-import { reportMailto } from "@/lib/site";
-
-// 빌드 때는 만들지 않고 처음 열 때 만든다. Cache Components는 값이 하나 이상 있어야 해서 없는 ID를 하나 둔다
-export async function generateStaticParams() {
-  return [{ id: "placeholder" }];
-}
+import { reportMailto, STATUS_NOTICE } from "@/lib/site";
 
 async function load(props: PageProps<"/hospital/[id]">) {
   const { id } = await props.params;
@@ -21,15 +16,7 @@ async function load(props: PageProps<"/hospital/[id]">) {
 
 export async function generateMetadata(props: PageProps<"/hospital/[id]">): Promise<Metadata> {
   const h = await load(props);
-  const status = statusLabel(h);
-  const bizno = formatBizno(h.bizno);
-  const description = [
-    bizno ? `${h.name}(${h.address})의 사업자등록번호는 ${bizno}입니다.` : `${h.name}(${h.address})의 사업자등록번호는 공공데이터에서 확인되지 않습니다.`,
-    status && `${status.text}.`,
-    h.depts && `진료과: ${h.depts}.`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const description = `${h.name}(${h.address})의 사업자등록번호 연결 결과와 의료기관 인허가 정보를 확인하세요. 공공데이터를 연결한 정보로 실제와 다를 수 있습니다.`;
   return {
     title: `${h.name} 사업자등록번호 - ${h.sido} ${h.sggu}`,
     description,
@@ -77,7 +64,7 @@ function HospitalDetail({ h }: { h: HospitalPage }) {
       {note && <p className={h.matchMethod === "이름+시군구" ? "text-sm text-amber-700 dark:text-amber-400" : "text-sm text-muted-foreground"}>{note}</p>}
 
       <dl className="grid grid-cols-[5rem_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">영업상태</dt>
+        <dt className="text-muted-foreground">인허가 상태</dt>
         <dd>
           {status ? (
             status.tone === "ok" ? (
@@ -108,6 +95,8 @@ function HospitalDetail({ h }: { h: HospitalPage }) {
           </>
         )}
       </dl>
+      <p className="text-xs text-muted-foreground">{STATUS_NOTICE}</p>
+      <p className="text-sm text-muted-foreground">사업자번호는 공공데이터를 연결한 결과입니다. 거래처 등록 전 병의원에 번호를 확인하고, 국세청 홈택스에서 해당 번호의 사업자 상태를 확인하세요.</p>
 
       {h.sameName.length > 0 && (
         <section aria-labelledby="same-name" className="flex flex-col gap-2">

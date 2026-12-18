@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import type { Hospital, HospitalPage, HospitalStatus, SearchResult } from "./hospital";
 
 export const PAGE_SIZE = 20;
@@ -18,7 +18,10 @@ function db() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("SUPABASE_URL, SUPABASE_ANON_KEY가 필요하다");
-  client ??= createClient(url, key, { auth: { persistSession: false } });
+  client ??= createClient(url, key, {
+    auth: { persistSession: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  });
   return client;
 }
 
@@ -66,10 +69,9 @@ export function isPageId(id: string) {
   return /^[0-9a-f]{10}$/.test(id);
 }
 
-// 병의원 페이지는 처음 열 때 만들고 하루 동안 저장한다(데이터는 길어야 하루 한 번 바뀐다)
+// 정정·공개 제외가 다음 요청부터 반영되도록 응답을 장기 캐시하지 않는다.
 export async function getHospitalPage(pageId: string): Promise<HospitalPage | null> {
-  "use cache";
-  cacheLife("days");
+  await connection();
   if (!isPageId(pageId)) return null;
   const { data, error } = await db().rpc("hospital_page", { p_page_id: pageId });
   if (error) throw new Error(`hospital_page: ${error.message}`);
@@ -78,8 +80,7 @@ export async function getHospitalPage(pageId: string): Promise<HospitalPage | nu
 }
 
 export async function getHospitalPageIds(offset: number, limit: number): Promise<string[]> {
-  "use cache";
-  cacheLife("days");
+  await connection();
   const { data, error } = await db().rpc("hospital_page_ids", { p_offset: offset, p_limit: limit });
   if (error) throw new Error(`hospital_page_ids: ${error.message}`);
   return (data ?? []) as string[];

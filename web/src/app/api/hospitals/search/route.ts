@@ -8,5 +8,5 @@ export async function GET(request: Request) {
   }
   const page = Math.max(1, Math.floor(Number(p.get("page")) || 1));
   const result = await searchHospitals({ q, sido: p.get("sido") || null, sggu: p.get("sggu") || null, page });
-  return Response.json(result, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return Response.json(result, { headers: { "Cache-Control": "no-store" } });
 }

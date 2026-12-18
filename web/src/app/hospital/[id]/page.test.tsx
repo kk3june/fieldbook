@@ -36,7 +36,7 @@ describe("병의원 페이지", () => {
     expect(screen.getByRole("heading", { level: 1, name: "연세내과의원" })).toBeInTheDocument();
     expect(screen.getByText("123-45-67891")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "사업자번호 복사" })).toBeInTheDocument();
-    expect(screen.getByText("영업 중")).toBeInTheDocument();
+    expect(screen.getByText("인허가상 영업")).toBeInTheDocument();
     expect(screen.getByText("서울특별시 강남구 테헤란로 152")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "02-555-0000" })).toHaveAttribute("href", "tel:02-555-0000");
     expect(screen.getByText("내과, 소아청소년과")).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe("병의원 페이지", () => {
 
   test("폐업은 날짜와 함께 보인다", async () => {
     await renderPage({ ...base, status: "closed", closedOn: "2026-11-30" });
-    expect(screen.getByText("폐업 2026-11-30")).toBeInTheDocument();
+    expect(screen.getByText("인허가상 폐업 2026-11-30")).toBeInTheDocument();
   });
 
   test("없는 기관은 404", async () => {
@@ -86,10 +86,11 @@ describe("검색 엔진용 제목·설명", () => {
     const m = await generateMetadata(props("33112ee14e"));
     expect(m.title).toBe("연세내과의원 사업자등록번호 - 서울 강남구");
     expect(m.description).toBe(
-      "연세내과의원(서울특별시 강남구 테헤란로 152)의 사업자등록번호는 123-45-67891입니다. 영업 중. 진료과: 내과, 소아청소년과.",
+      "연세내과의원(서울특별시 강남구 테헤란로 152)의 사업자등록번호 연결 결과와 의료기관 인허가 정보를 확인하세요. 공공데이터를 연결한 정보로 실제와 다를 수 있습니다.",
     );
     expect(m.alternates).toEqual({ canonical: "/hospital/33112ee14e" });
-    expect(m.robots).toBeUndefined();
+    expect(m.description).not.toContain("123-45-67891");
+    expect(m.description).not.toContain("폐업");
   });
 
   test("번호가 없는 곳은 검색 엔진에 올리지 않는다", async () => {

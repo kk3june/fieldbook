@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatBizno, matchNote, shortDepts, statusLabel, type Hospital, type SearchResult } from "@/lib/hospital";
-import { reportMailto } from "@/lib/site";
+import { reportMailto, STATUS_NOTICE } from "@/lib/site";
 import { AdSlot } from "./ad-slot";
 import { CopyButton } from "./copy-button";
 
@@ -49,7 +49,7 @@ export function HospitalSearch() {
         const p = new URLSearchParams({ q: query, page: String(page) });
         if (sido) p.set("sido", sido);
         if (sggu) p.set("sggu", sggu);
-        const res = await fetch(`/api/hospitals/search?${p}`);
+        const res = await fetch(`/api/hospitals/search?${p}`, { cache: "no-store" });
         const body = await res.json();
         if (id !== reqId.current) return;
         if (!res.ok) throw new Error(body.error ?? "검색에 실패했습니다.");
@@ -119,6 +119,7 @@ export function HospitalSearch() {
       </form>
 
       <AdSlot />
+      <p className="text-xs text-muted-foreground">{STATUS_NOTICE}</p>
 
       <section aria-live="polite" aria-busy={loading} className="flex flex-col gap-3">
         {shownError && <p className="py-6 text-center text-muted-foreground">{shownError}</p>}
@@ -201,9 +202,6 @@ function HospitalRow({ h }: { h: Hospital }) {
             ) : (
               <span className="text-sm text-muted-foreground">확인 불가</span>
             )}
-            {bizno && h.matchMethod === "이름+시군구" && (
-              <span className="text-xs text-amber-700 dark:text-amber-400">확인 필요</span>
-            )}
             <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
           </span>
         </button>
@@ -216,7 +214,7 @@ function HospitalRow({ h }: { h: Hospital }) {
       {open && (
         <div id={detailsId} className="mt-2 flex flex-col gap-1 rounded-lg bg-accent p-3 text-sm">
           <p>
-            <span className="text-muted-foreground">영업상태 </span>
+            <span className="text-muted-foreground">인허가 상태 </span>
             <span>{status ? status.text : "확인 불가"}</span>
           </p>
           {h.depts && <p className="text-muted-foreground">{shortDepts(h.depts)}</p>}

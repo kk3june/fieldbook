@@ -12,17 +12,17 @@ describe("formatBizno", () => {
 
 describe("statusLabel", () => {
   test("영업 중", () => {
-    expect(statusLabel({ status: "open", closedOn: null, suspendedTo: null })).toEqual({ text: "영업 중", tone: "ok" });
+    expect(statusLabel({ status: "open", closedOn: null, suspendedTo: null })).toEqual({ text: "인허가상 영업", tone: "ok" });
   });
   test("폐업은 날짜와 함께 경고로 보인다", () => {
     expect(statusLabel({ status: "closed", closedOn: "2026-11-30", suspendedTo: null })).toEqual({
-      text: "폐업 2026-11-30",
+      text: "인허가상 폐업 2026-11-30",
       tone: "danger",
     });
   });
   test("휴업은 끝나는 날을 함께 보인다", () => {
     expect(statusLabel({ status: "suspended", closedOn: null, suspendedTo: "2026-12-31" })).toEqual({
-      text: "휴업 ~2026-12-31",
+      text: "인허가상 휴업 ~2026-12-31",
       tone: "warn",
     });
   });

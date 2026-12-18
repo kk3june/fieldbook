@@ -9,3 +9,5 @@ npx supabase test db     # pgTAP 테스트
 ```
 
 데이터는 `pipeline`의 적재 명령으로 넣는다(`pipeline/README.md`).
+
+공개 조회는 정정·공개 제외 정책을 적용한 RPC만 허용한다. `private.hospital_publication`은 전체 원천 적재와 분리되어 있으며, 운영 명령과 적용 순서는 [정보 정정 운영](../docs/정보정정운영.md)을 따른다.

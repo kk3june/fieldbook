@@ -18,7 +18,8 @@ describe("안내·약관 페이지", () => {
   test("서비스 안내: 병의원이 페이지 삭제를 요청하는 방법", () => {
     render(<About />);
     expect(screen.getByRole("heading", { name: "병의원 페이지 삭제 요청" })).toBeInTheDocument();
-    expect(screen.getByText(/페이지를 지우고 검색 엔진에도 삭제를 요청/)).toBeInTheDocument();
+    expect(screen.getByText(/검색·상세 페이지·관련 목록·사이트맵에서 제외/)).toBeInTheDocument();
+    expect(screen.getByText(/10일 이내/)).toBeInTheDocument();
   });
 
   test("개인정보처리방침: 운영자, 문의처, 광고 쿠키", () => {
@@ -28,6 +29,8 @@ describe("안내·약관 페이지", () => {
     expect(screen.getByRole("link", { name: "kk3june@gmail.com" })).toBeInTheDocument();
     expect(screen.getByText(/Google AdSense/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Google 광고 설정" })).toHaveAttribute("href", "https://adssettings.google.com");
+    expect(screen.getByRole("heading", { name: "열람·정정·삭제·처리정지 요청" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "공공데이터로 제공하는 병의원 정보" })).toBeInTheDocument();
   });
 
   test("이용약관: 정확성과 대량 수집 금지", () => {

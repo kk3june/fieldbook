@@ -18,6 +18,7 @@ describe("GET /api/hospitals/search", () => {
   test("검색어와 지역, 페이지를 넘긴다", async () => {
     const res = await get("q=연세내과&sido=서울&sggu=강남구&page=3");
     expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(searchHospitals).toHaveBeenCalledWith({ q: "연세내과", sido: "서울", sggu: "강남구", page: 3 });
   });
 
