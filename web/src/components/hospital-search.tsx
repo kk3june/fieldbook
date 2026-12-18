@@ -1,0 +1,212 @@
+"use client";
+
+import { ChevronLeft, ChevronRight, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { formatBizno, matchNote, shortDepts, statusLabel, type Hospital, type SearchResult } from "@/lib/hospital";
+
+type Regions = Record<string, string[]>;
+
+const selectClass =
+  "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring";
+
+export function HospitalSearch() {
+  const [q, setQ] = useState("");
+  const [sido, setSido] = useState("");
+  const [sggu, setSggu] = useState("");
+  const [page, setPage] = useState(1);
+  const [regions, setRegions] = useState<Regions>({});
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const reqId = useRef(0);
+
+  const query = q.trim();
+  const tooShort = query.replace(/\s/g, "").length < 2;
+
+  useEffect(() => {
+    fetch("/api/regions")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setRegions)
+      .catch(() => setRegions({}));
+  }, []);
+
+  useEffect(() => {
+    if (tooShort) return;
+    const id = ++reqId.current;
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const p = new URLSearchParams({ q: query, page: String(page) });
+        if (sido) p.set("sido", sido);
+        if (sggu) p.set("sggu", sggu);
+        const res = await fetch(`/api/hospitals/search?${p}`);
+        const body = await res.json();
+        if (id !== reqId.current) return;
+        if (!res.ok) throw new Error(body.error ?? "검색에 실패했습니다.");
+        setResult(body);
+        setError("");
+      } catch (e) {
+        if (id === reqId.current) setError(e instanceof Error ? e.message : "검색에 실패했습니다.");
+      } finally {
+        if (id === reqId.current) setLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [query, tooShort, sido, sggu, page]);
+
+  const shown = tooShort ? null : result;
+  const shownError = tooShort ? "" : error;
+  const pages = shown ? Math.max(1, Math.ceil(shown.total / shown.pageSize)) : 1;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <form role="search" className="flex flex-col gap-2" onSubmit={(e) => e.preventDefault()}>
+        <Input
+          type="search"
+          aria-label="병의원 이름"
+          placeholder="병의원 이름 (예: 강남 연세내과)"
+          className="h-12 text-base"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+          autoComplete="off"
+          autoFocus
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            aria-label="시도"
+            className={selectClass}
+            value={sido}
+            onChange={(e) => {
+              setSido(e.target.value);
+              setSggu("");
+              setPage(1);
+            }}
+          >
+            <option value="">전국</option>
+            {Object.keys(regions).map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <select
+            aria-label="시군구"
+            className={selectClass}
+            value={sggu}
+            disabled={!sido}
+            onChange={(e) => {
+              setSggu(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">시군구 전체</option>
+            {(regions[sido] ?? []).map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+      </form>
+
+      <section aria-live="polite" aria-busy={loading} className="flex flex-col gap-3">
+        {shownError && <p className="py-6 text-center text-muted-foreground">{shownError}</p>}
+        {!shownError && !shown && (
+          <p className="py-6 text-center text-muted-foreground">병의원 이름을 2글자 이상 입력하세요.</p>
+        )}
+        {!shownError && shown && shown.total === 0 && (
+          <p className="py-6 text-center text-muted-foreground">검색 결과가 없습니다. 이름을 줄이거나 지역을 바꿔 보세요.</p>
+        )}
+        {!shownError && shown && shown.total > 0 && (
+          <>
+            <p className="text-sm text-muted-foreground">{shown.total.toLocaleString()}곳</p>
+            <ul className="flex flex-col gap-3">
+              {shown.items.map((h) => (
+                <li key={h.hiraId}>
+                  <HospitalCard h={h} />
+                </li>
+              ))}
+            </ul>
+            <nav aria-label="쪽 넘기기" className="flex items-center justify-center gap-3 py-2">
+              <Button variant="outline" size="icon" aria-label="이전 쪽" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                <ChevronLeft />
+              </Button>
+              <span className="text-sm tabular-nums">{`${shown.page} / ${pages}쪽`}</span>
+              <Button variant="outline" size="icon" aria-label="다음 쪽" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+                <ChevronRight />
+              </Button>
+            </nav>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function HospitalCard({ h }: { h: Hospital }) {
+  const [copied, setCopied] = useState(false);
+  const status = statusLabel(h);
+  const note = matchNote(h.matchMethod, h.bizno);
+  const bizno = formatBizno(h.bizno);
+
+  async function copy() {
+    if (!h.bizno) return;
+    try {
+      await navigator.clipboard.writeText(h.bizno);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // 클립보드가 막혀 있어도 번호는 화면에 남아 있다
+    }
+  }
+
+  return (
+    <Card role="article" aria-label={h.name}>
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2 text-lg">
+          {h.name}
+          <Badge variant="secondary">{h.kind}</Badge>
+          {status && (
+            <Badge
+              variant={status.tone === "danger" ? "destructive" : status.tone === "warn" ? "outline" : "default"}
+              className={status.tone === "warn" ? "border-amber-500 text-amber-700 dark:text-amber-400" : undefined}
+            >
+              {status.text}
+            </Badge>
+          )}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2 text-sm">
+        <p className="text-muted-foreground">
+          {h.sido} {h.sggu} · {h.address}
+        </p>
+        {h.depts && <p className="text-muted-foreground">{shortDepts(h.depts)}</p>}
+        {h.phone && (
+          <p>
+            <a href={`tel:${h.phone}`} className="text-muted-foreground underline-offset-2 hover:underline">
+              {h.phone}
+            </a>
+          </p>
+        )}
+        <div className="mt-1 flex flex-wrap items-center gap-3 rounded-lg bg-accent p-3">
+          <span className="text-muted-foreground">사업자등록번호</span>
+          {bizno ? (
+            <>
+              <strong className="text-xl tabular-nums tracking-wide">{bizno}</strong>
+              <Button size="sm" className="ml-auto" aria-label="사업자번호 복사" onClick={copy}>
+                <Copy />
+                {copied ? "복사됨" : "복사"}
+              </Button>
+            </>
+          ) : (
+            <strong className="text-base text-muted-foreground">확인 불가</strong>
+          )}
+        </div>
+        {note && <p className={h.matchMethod === "이름+시군구" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{note}</p>}
+      </CardContent>
+    </Card>
+  );
+}

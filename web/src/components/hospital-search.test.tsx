@@ -1,0 +1,143 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Hospital } from "@/lib/hospital";
+import { HospitalSearch } from "./hospital-search";
+
+const base: Hospital = {
+  hiraId: "H1", name: "서울대학교병원", kind: "상급종합", depts: "내과, 외과", sido: "서울", sggu: "종로구",
+  address: "서울특별시 종로구 대학로 101", phone: "1588-5700", bizno: "2088201633", matchMethod: "이름+우편번호",
+  status: "open", closedOn: null, suspendedFrom: null, suspendedTo: null,
+};
+
+let fetchMock: ReturnType<typeof vi.fn>;
+
+function respond(items: Hospital[], total = items.length, page = 1) {
+  return { ok: true, json: async () => ({ total, page, pageSize: 20, items }) };
+}
+
+beforeEach(() => {
+  fetchMock = vi.fn(async (url: string) => {
+    if (url.startsWith("/api/regions")) return { ok: true, json: async () => ({ 서울: ["강남구", "종로구"], 부산: ["해운대구"] }) };
+    return respond([base]);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+function searchCalls() {
+  return fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith("/api/hospitals/search"));
+}
+
+async function typeQuery(text: string) {
+  const user = userEvent.setup();
+  render(<HospitalSearch />);
+  await user.type(screen.getByRole("searchbox", { name: "병의원 이름" }), text);
+  return user;
+}
+
+describe("HospitalSearch", () => {
+  test("두 글자 미만이면 검색하지 않고 안내한다", async () => {
+    await typeQuery("서");
+    expect(screen.getByText(/2글자 이상/)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 400));
+    expect(searchCalls()).toHaveLength(0);
+  });
+
+  test("검색하면 결과 카드에 이름·상태·사업자번호가 보인다", async () => {
+    await typeQuery("서울대학교병원");
+    const card = await screen.findByRole("article", { name: "서울대학교병원" });
+    expect(within(card).getByText("208-82-01633")).toBeInTheDocument();
+    expect(within(card).getByText("영업 중")).toBeInTheDocument();
+    expect(within(card).getByText(/서울 종로구/)).toBeInTheDocument();
+    expect(searchCalls().at(-1)).toBe("/api/hospitals/search?q=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%EB%B3%91%EC%9B%90&page=1");
+  });
+
+  test("복사 버튼은 하이픈 없는 번호를 복사한다", async () => {
+    const user = await typeQuery("서울대학교병원");
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    const card = await screen.findByRole("article", { name: "서울대학교병원" });
+    await user.click(within(card).getByRole("button", { name: "사업자번호 복사" }));
+    expect(writeText).toHaveBeenCalledWith("2088201633");
+    expect(await within(card).findByText("복사됨")).toBeInTheDocument();
+  });
+
+  test("번호가 없거나 폐업이면 그렇게 보인다", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/api/regions")
+        ? { ok: true, json: async () => ({}) }
+        : respond([{ ...base, bizno: null, matchMethod: null, status: "closed", closedOn: "2026-11-30" }]),
+    );
+    await typeQuery("서울대학교병원");
+    const card = await screen.findByRole("article", { name: "서울대학교병원" });
+    expect(within(card).getByText("확인 불가")).toBeInTheDocument();
+    expect(within(card).getByText(/찾지 못했습니다/)).toBeInTheDocument();
+    expect(within(card).getByText("폐업 2026-11-30")).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: "사업자번호 복사" })).toBeNull();
+  });
+
+  test("지역을 고르면 그 지역으로 검색한다", async () => {
+    const user = await typeQuery("연세내과");
+    await screen.findByRole("article", { name: "서울대학교병원" });
+    await user.selectOptions(await screen.findByRole("combobox", { name: "시도" }), "서울");
+    await user.selectOptions(screen.getByRole("combobox", { name: "시군구" }), "강남구");
+    await waitFor(() =>
+      expect(searchCalls().at(-1)).toBe(
+        "/api/hospitals/search?q=%EC%97%B0%EC%84%B8%EB%82%B4%EA%B3%BC&page=1&sido=%EC%84%9C%EC%9A%B8&sggu=%EA%B0%95%EB%82%A8%EA%B5%AC",
+      ),
+    );
+  });
+
+  test("결과가 많으면 페이지를 넘긴다", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.startsWith("/api/regions")) return { ok: true, json: async () => ({}) };
+      const page = Number(new URL(url, "http://x").searchParams.get("page"));
+      return respond([{ ...base, hiraId: `H${page}`, name: `${page}쪽 병원` }], 45, page);
+    });
+    const user = await typeQuery("병원");
+    await screen.findByRole("article", { name: "1쪽 병원" });
+    expect(screen.getByText("45곳")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3쪽")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "이전 쪽" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "다음 쪽" }));
+    await screen.findByRole("article", { name: "2쪽 병원" });
+    expect(screen.getByText("2 / 3쪽")).toBeInTheDocument();
+  });
+
+  test("검색어를 바꾸면 첫 쪽부터 다시 찾는다", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.startsWith("/api/regions")) return { ok: true, json: async () => ({}) };
+      const page = Number(new URL(url, "http://x").searchParams.get("page"));
+      return respond([{ ...base, name: `${page}쪽 병원` }], 45, page);
+    });
+    const user = await typeQuery("병원");
+    await screen.findByRole("article", { name: "1쪽 병원" });
+    await user.click(screen.getByRole("button", { name: "다음 쪽" }));
+    await screen.findByRole("article", { name: "2쪽 병원" });
+    await user.type(screen.getByRole("searchbox", { name: "병의원 이름" }), "치과");
+    await waitFor(() => expect(searchCalls().at(-1)).toContain("page=1"));
+  });
+
+  test("결과가 없으면 알려준다", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/api/regions") ? { ok: true, json: async () => ({}) } : respond([], 0),
+    );
+    await typeQuery("없는병원이름");
+    expect(await screen.findByText(/검색 결과가 없습니다/)).toBeInTheDocument();
+  });
+
+  test("API 오류는 메시지로 보인다", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/api/regions")
+        ? { ok: true, json: async () => ({}) }
+        : { ok: false, json: async () => ({ error: "검색에 실패했습니다." }) },
+    );
+    await typeQuery("서울대학교병원");
+    expect(await screen.findByText("검색에 실패했습니다.")).toBeInTheDocument();
+  });
+});
+
+// act 경고를 피하려고 타이머가 남지 않게 한다
+afterEach(async () => {
+  await act(async () => {});
+});

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -17,7 +18,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={`${pretendard.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        <header className="mx-auto flex h-14 w-full max-w-3xl items-center px-4">
+          <Link href="/" className="text-lg font-bold tracking-tight text-primary">필드북</Link>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
