@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   ...(site && { metadataBase: new URL(site) }),
   title: { default: "병의원 사업자등록번호 조회 · 필드북", template: "%s · 필드북" },
   description: "전국 병원·의원·치과·한의원의 사업자등록번호와 영업 상태를 이름으로 찾습니다. 제약 영업을 위한 현장 업무 도구.",
+  verification: { google: "1BVHW-HPx1Xo3RpbmkHUfjjn7yyguCgaYRLMWhebx5U" },
   ...(adClient && { other: { "google-adsense-account": adClient } }),
 };
 
