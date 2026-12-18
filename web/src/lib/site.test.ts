@@ -16,6 +16,11 @@ describe("site", () => {
     expect(SOURCES.every((s) => s.asOf && s.url.startsWith("https://www.data.go.kr/"))).toBe(true);
   });
 
+  test("영업상태는 실제로 받은 날짜를 기준일로 적는다(자동 갱신 전까지 '매일 갱신'이라고 쓰지 않는다)", () => {
+    const status = SOURCES.find((s) => s.use === "영업·휴업·폐업 상태");
+    expect(status?.asOf).toBe("2026-12-17 기준");
+  });
+
   test("오류 신고 메일에 기관 정보를 채운다", () => {
     const url = reportMailto({ name: "연세내과의원", address: "서울특별시 강남구 테헤란로 152", bizno: "1234567891" });
     expect(url.startsWith("mailto:kk3june@gmail.com?")).toBe(true);

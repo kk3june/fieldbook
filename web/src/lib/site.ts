@@ -20,7 +20,7 @@ export const SOURCES = [
   {
     name: "행정안전부 의원·병원 인허가 정보",
     use: "영업·휴업·폐업 상태",
-    asOf: "매일 갱신(2일 전 기준)",
+    asOf: "2026-12-17 기준",
     url: "https://www.data.go.kr/data/15045024/fileData.do",
   },
 ] as const;
