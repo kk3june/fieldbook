@@ -22,15 +22,16 @@ test("첫 화면이 한국어 문서로 열리고 서비스 이름이 보인다"
   await expect(page.getByRole("link", { name: "필드북" })).toBeVisible();
 });
 
-test("검색 → 결과 → 번호 복사 → 다음 쪽", async ({ page }) => {
+test("검색 → 결과 → 번호 복사 → 펼쳐 보기 → 다음 쪽", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox", { name: "병의원 이름" }).fill("서울대학교병원");
   const card = page.getByRole("article", { name: "서울대학교병원" });
   await expect(card.getByText("208-82-01633")).toBeVisible();
-  await expect(card.getByText("영업 중")).toBeVisible();
   await card.getByRole("button", { name: "사업자번호 복사" }).click();
   await expect(card.getByText("복사됨")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("2088201633");
+  await card.getByRole("button", { name: "서울대학교병원 자세히" }).click();
+  await expect(card.getByText("영업 중")).toBeVisible();
   await page.getByRole("button", { name: "다음 쪽" }).click();
   await expect(page.getByRole("article", { name: "두번째쪽병원" })).toBeVisible();
   await expect(page.getByText("2 / 2쪽")).toBeVisible();

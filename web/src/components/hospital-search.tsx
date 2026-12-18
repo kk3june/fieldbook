@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Copy } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatBizno, matchNote, shortDepts, statusLabel, type Hospital, type SearchResult } from "@/lib/hospital";
 import { reportMailto } from "@/lib/site";
@@ -127,10 +126,10 @@ export function HospitalSearch() {
         {!shownError && shown && shown.total > 0 && (
           <>
             <p className="text-sm text-muted-foreground">{shown.total.toLocaleString()}곳</p>
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y border-y">
               {shown.items.map((h) => (
                 <li key={h.hiraId}>
-                  <HospitalCard h={h} />
+                  <HospitalRow h={h} />
                 </li>
               ))}
             </ul>
@@ -150,11 +149,13 @@ export function HospitalSearch() {
   );
 }
 
-function HospitalCard({ h }: { h: Hospital }) {
+function HospitalRow({ h }: { h: Hospital }) {
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const status = statusLabel(h);
   const note = matchNote(h.matchMethod, h.bizno);
   const bizno = formatBizno(h.bizno);
+  const detailsId = `detail-${h.hiraId}`;
 
   async function copy() {
     if (!h.bizno) return;
@@ -168,52 +169,70 @@ function HospitalCard({ h }: { h: Hospital }) {
   }
 
   return (
-    <Card role="article" aria-label={h.name}>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 text-lg">
-          {h.name}
-          <Badge variant="secondary">{h.kind}</Badge>
-          {status && (
-            <Badge
-              variant={status.tone === "danger" ? "destructive" : status.tone === "warn" ? "outline" : "default"}
-              className={status.tone === "warn" ? "border-amber-500 text-amber-700 dark:text-amber-400" : undefined}
-            >
-              {status.text}
-            </Badge>
-          )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-sm">
-        <p className="text-muted-foreground">
-          {h.sido} {h.sggu} · {h.address}
-        </p>
-        {h.depts && <p className="text-muted-foreground">{shortDepts(h.depts)}</p>}
-        {h.phone && (
-          <p>
-            <a href={`tel:${h.phone}`} className="text-muted-foreground underline-offset-2 hover:underline">
-              {h.phone}
-            </a>
-          </p>
+    <article aria-label={h.name} className="py-2.5">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={`${h.name} 자세히`}
+          aria-expanded={open}
+          aria-controls={detailsId}
+          onClick={() => setOpen((v) => !v)}
+          className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring sm:flex-row sm:items-center sm:gap-4"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span className="font-medium">{h.name}</span>
+              <span className="text-xs text-muted-foreground">{h.kind}</span>
+              {status && status.tone !== "ok" && (
+                <Badge
+                  variant={status.tone === "danger" ? "destructive" : "outline"}
+                  className={status.tone === "warn" ? "border-amber-500 text-amber-700 dark:text-amber-400" : undefined}
+                >
+                  {status.text}
+                </Badge>
+              )}
+            </span>
+            <span className="truncate text-sm text-muted-foreground">{h.address}</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            {bizno ? (
+              <strong className="text-base font-semibold tabular-nums">{bizno}</strong>
+            ) : (
+              <span className="text-sm text-muted-foreground">확인 불가</span>
+            )}
+            {bizno && h.matchMethod === "이름+시군구" && (
+              <span className="text-xs text-amber-700 dark:text-amber-400">확인 필요</span>
+            )}
+            <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+          </span>
+        </button>
+        {bizno && (
+          <Button size="sm" variant="outline" aria-label="사업자번호 복사" onClick={copy} className="shrink-0">
+            <Copy />
+            {copied ? "복사됨" : "복사"}
+          </Button>
         )}
-        <div className="mt-1 flex flex-wrap items-center gap-3 rounded-lg bg-accent p-3">
-          <span className="text-muted-foreground">사업자등록번호</span>
-          {bizno ? (
-            <>
-              <strong className="text-xl tabular-nums tracking-wide">{bizno}</strong>
-              <Button size="sm" className="ml-auto" aria-label="사업자번호 복사" onClick={copy}>
-                <Copy />
-                {copied ? "복사됨" : "복사"}
-              </Button>
-            </>
-          ) : (
-            <strong className="text-base text-muted-foreground">확인 불가</strong>
+      </div>
+      {open && (
+        <div id={detailsId} className="mt-2 flex flex-col gap-1 rounded-lg bg-accent p-3 text-sm">
+          <p>
+            <span className="text-muted-foreground">영업상태 </span>
+            <span>{status ? status.text : "확인 불가"}</span>
+          </p>
+          {h.depts && <p className="text-muted-foreground">{shortDepts(h.depts)}</p>}
+          {h.phone && (
+            <p>
+              <a href={`tel:${h.phone}`} className="text-muted-foreground underline-offset-2 hover:underline">
+                {h.phone}
+              </a>
+            </p>
           )}
+          {note && <p className={h.matchMethod === "이름+시군구" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{note}</p>}
+          <a href={reportMailto(h)} className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline">
+            정보가 틀렸나요? 신고하기
+          </a>
         </div>
-        {note && <p className={h.matchMethod === "이름+시군구" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{note}</p>}
-        <a href={reportMailto(h)} className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline">
-          정보가 틀렸나요? 신고하기
-        </a>
-      </CardContent>
-    </Card>
+      )}
+    </article>
   );
 }

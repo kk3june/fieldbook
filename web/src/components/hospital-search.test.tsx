@@ -44,43 +44,61 @@ describe("HospitalSearch", () => {
     expect(searchCalls()).toHaveLength(0);
   });
 
-  test("검색하면 결과 카드에 이름·상태·사업자번호가 보인다", async () => {
+  test("검색하면 목록 한 줄에 이름·주소·사업자번호가 보인다", async () => {
     await typeQuery("서울대학교병원");
-    const card = await screen.findByRole("article", { name: "서울대학교병원" });
-    expect(within(card).getByText("208-82-01633")).toBeInTheDocument();
-    expect(within(card).getByText("영업 중")).toBeInTheDocument();
-    expect(within(card).getByText(/서울 종로구/)).toBeInTheDocument();
+    const row = await screen.findByRole("article", { name: "서울대학교병원" });
+    expect(within(row).getByText("208-82-01633")).toBeInTheDocument();
+    expect(within(row).getByText("서울특별시 종로구 대학로 101")).toBeInTheDocument();
+    expect(within(row).queryByText("내과, 외과")).toBeNull();
     expect(searchCalls().at(-1)).toBe("/api/hospitals/search?q=%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90%EB%B3%91%EC%9B%90&page=1");
   });
 
-  test("카드마다 오류 신고 메일 링크가 있다", async () => {
-    await typeQuery("서울대학교병원");
-    const card = await screen.findByRole("article", { name: "서울대학교병원" });
-    const link = within(card).getByRole("link", { name: "정보가 틀렸나요? 신고하기" });
+  test("줄을 누르면 영업상태·진료과·전화·오류 신고가 펼쳐진다", async () => {
+    const user = await typeQuery("서울대학교병원");
+    const row = await screen.findByRole("article", { name: "서울대학교병원" });
+    const toggle = within(row).getByRole("button", { name: "서울대학교병원 자세히" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(within(row).getByText("영업 중")).toBeInTheDocument();
+    expect(within(row).getByText("내과, 외과")).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "1588-5700" })).toHaveAttribute("href", "tel:1588-5700");
+    const link = within(row).getByRole("link", { name: "정보가 틀렸나요? 신고하기" });
     expect(link.getAttribute("href")).toMatch(/^mailto:kk3june@gmail\.com\?subject=/);
   });
 
-  test("복사 버튼은 하이픈 없는 번호를 복사한다", async () => {
+  test("복사 버튼은 펼치지 않아도 하이픈 없는 번호를 복사한다", async () => {
     const user = await typeQuery("서울대학교병원");
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
-    const card = await screen.findByRole("article", { name: "서울대학교병원" });
-    await user.click(within(card).getByRole("button", { name: "사업자번호 복사" }));
+    const row = await screen.findByRole("article", { name: "서울대학교병원" });
+    await user.click(within(row).getByRole("button", { name: "사업자번호 복사" }));
     expect(writeText).toHaveBeenCalledWith("2088201633");
-    expect(await within(card).findByText("복사됨")).toBeInTheDocument();
+    expect(await within(row).findByText("복사됨")).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "서울대학교병원 자세히" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("번호가 없거나 폐업이면 그렇게 보인다", async () => {
+  test("휴·폐업은 펼치지 않아도 보이고, 번호가 없으면 이유는 펼쳐서 본다", async () => {
     fetchMock.mockImplementation(async (url: string) =>
       url.startsWith("/api/regions")
         ? { ok: true, json: async () => ({}) }
         : respond([{ ...base, bizno: null, matchMethod: null, status: "closed", closedOn: "2026-11-30" }]),
     );
+    const user = await typeQuery("서울대학교병원");
+    const row = await screen.findByRole("article", { name: "서울대학교병원" });
+    expect(within(row).getByText("확인 불가")).toBeInTheDocument();
+    expect(within(row).getByText("폐업 2026-11-30")).toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: "사업자번호 복사" })).toBeNull();
+    await user.click(within(row).getByRole("button", { name: "서울대학교병원 자세히" }));
+    expect(within(row).getByText(/찾지 못했습니다/)).toBeInTheDocument();
+  });
+
+  test("시군구만으로 연결된 번호는 펼치지 않아도 확인 필요로 보인다", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/api/regions") ? { ok: true, json: async () => ({}) } : respond([{ ...base, matchMethod: "이름+시군구" }]),
+    );
     await typeQuery("서울대학교병원");
-    const card = await screen.findByRole("article", { name: "서울대학교병원" });
-    expect(within(card).getByText("확인 불가")).toBeInTheDocument();
-    expect(within(card).getByText(/찾지 못했습니다/)).toBeInTheDocument();
-    expect(within(card).getByText("폐업 2026-11-30")).toBeInTheDocument();
-    expect(within(card).queryByRole("button", { name: "사업자번호 복사" })).toBeNull();
+    const row = await screen.findByRole("article", { name: "서울대학교병원" });
+    expect(within(row).getByText("확인 필요")).toBeInTheDocument();
   });
 
   test("지역을 고르면 그 지역으로 검색한다", async () => {
