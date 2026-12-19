@@ -11,6 +11,7 @@ import time
 import re
 
 from ..lofi.api import ApiError, http_get_json
+from .name import doc_key, split_strength
 
 MFDS = {"base": "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/", "fixed": (("serviceKey", None), ("type", "json"))}
 HIRA = {"base": "https://apis.data.go.kr/B551182/dgamtCrtrInfoService1.2/", "fixed": (("ServiceKey", None), ("_type", "json"))}
@@ -115,6 +116,9 @@ def _class(listing):
 def product_row(detail, listing):
     """상세 응답 한 품목(과 같은 품목의 목록 응답) → products 행. 효능효과·용법용량은 원문 그대로 둔다."""
     class_no, class_name = _class(listing)
+    base_name, strength, strength_unit, strength_sort = split_strength(detail["ITEM_NAME"])
+    ingredients = _ingredients(detail.get("MAIN_ITEM_INGR"))
+    search_parts = [detail["ITEM_NAME"], *ingredients, detail.get("MAIN_INGR_ENG"), company_key(detail["ENTP_NAME"]), detail.get("ITEM_ENG_NAME")]
     return {
         "item_seq": detail["ITEM_SEQ"],
         "name": detail["ITEM_NAME"],
@@ -128,7 +132,7 @@ def product_row(detail, listing):
         "atc_code": detail.get("ATC_CODE") or None,
         "class_no": class_no,
         "class_name": class_name,
-        "ingredients": _ingredients(detail.get("MAIN_ITEM_INGR")),
+        "ingredients": ingredients,
         "ingredients_eng": detail.get("MAIN_INGR_ENG") or None,
         "material": detail.get("MATERIAL_NAME") or None,
         "chart": detail.get("CHART") or None,
@@ -139,6 +143,12 @@ def product_row(detail, listing):
         "ud_doc": detail.get("UD_DOC_DATA") or None,
         "changed_on": _date(detail.get("CHANGE_DATE")),
         "image_url": (listing or {}).get("BIG_PRDT_IMG_URL") or None,
+        "base_name": base_name,
+        "strength": strength,
+        "strength_unit": strength_unit,
+        "strength_sort": strength_sort,
+        "ee_key": doc_key(detail.get("EE_DOC_DATA")),
+        "search_source": " ".join(p for p in search_parts if p),
     }
 
 

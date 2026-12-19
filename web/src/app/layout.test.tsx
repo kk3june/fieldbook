@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "font" }) }));
 vi.mock("next/script", () => ({ default: "script" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 afterEach(() => {
   vi.unstubAllEnvs();

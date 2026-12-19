@@ -218,3 +218,10 @@ def test_약가는_보험코드가_있는_품목의_제약사별로_조회한다
         {"ENTP_NAME": "보험코드없는제약", "EDI_CODE": None},
     ]
     assert price_companies(details) == ["종근당", "종근당바이오"]
+
+
+def test_제품_행에_묶음용_이름과_함량_검색어를_넣는다():
+    row = product_row(detail(), listing())
+    assert (row["base_name"], row["strength"], row["strength_unit"], row["strength_sort"]) == ("로수젯정", "10/5", "mg", [10, 5])
+    assert row["ee_key"] and len(row["ee_key"]) == 32
+    assert row["search_source"] == "로수젯정10/5밀리그램 로수바스타틴칼슘 에제티미브 Ezetimibe/Rosuvastatin Calcium 한미약품 Rosuzet Tab. 10/5mg"

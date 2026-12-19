@@ -13,6 +13,7 @@ PRODUCT_COLUMNS = [
     "item_seq", "name", "name_eng", "company", "company_key", "otc", "status", "permitted_on", "cancelled_on",
     "atc_code", "class_no", "class_name", "ingredients", "ingredients_eng", "material", "chart", "storage",
     "pack_unit", "edi_codes", "ee_doc", "ud_doc", "changed_on", "image_url",
+    "base_name", "strength", "strength_unit", "strength_sort", "ee_key", "search_source",
 ]
 PRICE_COLUMNS = ["edi_code", "ingredient_code", "item_name", "company", "pay_type", "max_price", "unit", "route", "applied_on"]
 FILES = ("mfds_detail.jsonl", "mfds_list.jsonl", "hira_price.jsonl")

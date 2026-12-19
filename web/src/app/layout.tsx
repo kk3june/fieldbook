@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
 import Script from "next/script";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteNav } from "@/components/site-nav";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="mx-auto flex h-14 w-full max-w-3xl lg:max-w-6xl items-center px-4">
           <Link href="/" className="text-lg font-bold tracking-tight text-primary">필드북</Link>
         </header>
+        <SiteNav />
         {children}
         <SiteFooter />
         <Analytics />

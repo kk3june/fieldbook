@@ -30,6 +30,22 @@ export const SOURCES = [
   },
 ] as const;
 
+// 제품 검색 출처. 기준일은 마지막 수집일이다
+export const PRODUCT_SOURCES = [
+  { name: "식품의약품안전처 의약품 제품 허가정보", use: "제품명·제약사·성분·전문/일반·효능효과·용법용량", asOf: "2026-12-18 수집" },
+  { name: "건강보험심사평가원 약가기준정보", use: "급여 여부·상한가·보험코드", asOf: "2026-12-19 수집" },
+] as const;
+
+export const PRODUCT_NOTICE = `출처: ${PRODUCT_SOURCES.map((s) => `${s.name}(${s.asOf})`).join(", ")}. 허가사항 원문과 다를 경우 원문을 따르세요.`;
+
+export function productReportMailto(g: { company: string; baseName: string }) {
+  const p = new URLSearchParams({
+    subject: `[필드북 오류 신고] ${g.baseName}`,
+    body: `제품: ${g.baseName}\n제약사: ${g.company}\n\n틀린 내용과 올바른 정보:\n`,
+  });
+  return `mailto:${CONTACT_EMAIL}?${p.toString().replace(/\+/g, "%20")}`;
+}
+
 export const STATUS_NOTICE = `행정안전부 의료기관 인허가 정보 · ${SOURCES[2].asOf}. 국세청 사업자등록 상태와 다를 수 있습니다.`;
 
 export function reportMailto(h: { name: string; address: string; bizno: string | null }) {

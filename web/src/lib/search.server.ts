@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import type { Hospital, HospitalPage, HospitalStatus, SearchResult } from "./hospital";
+import type { ProductGroup, ProductSearchResult } from "./product";
 
 export const PAGE_SIZE = 20;
 
@@ -84,4 +85,27 @@ export async function getHospitalPageIds(offset: number, limit: number): Promise
   const { data, error } = await db().rpc("hospital_page_ids", { p_offset: offset, p_limit: limit });
   if (error) throw new Error(`hospital_page_ids: ${error.message}`);
   return (data ?? []) as string[];
+}
+
+type ProductRow = {
+  company: string; base_name: string; ingredients: string[]; otc: string | null; class_name: string | null;
+  items: ProductGroup["items"]; ee_differs: string[]; total: number; total_items: number;
+};
+
+export async function searchProducts(p: { q: string; otc: string | null; pay: string | null; page: number }): Promise<ProductSearchResult> {
+  const { data, error } = await db().rpc("search_products", {
+    q: p.q, otc_filter: p.otc, pay_filter: p.pay, max_rows: PAGE_SIZE, page_offset: (p.page - 1) * PAGE_SIZE,
+  });
+  if (error) throw new Error(`search_products: ${error.message}`);
+  const rows = (data ?? []) as ProductRow[];
+  return {
+    total: rows[0]?.total ?? 0,
+    totalItems: rows[0]?.total_items ?? 0,
+    page: p.page,
+    pageSize: PAGE_SIZE,
+    items: rows.map((r) => ({
+      company: r.company, baseName: r.base_name, ingredients: r.ingredients, otc: r.otc, className: r.class_name,
+      items: r.items, eeDiffers: r.ee_differs,
+    })),
+  };
 }
